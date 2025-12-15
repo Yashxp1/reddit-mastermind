@@ -1,20 +1,50 @@
 'use client';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import LLmQuesries from './LLmQuesries';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FaReddit } from 'react-icons/fa';
+import PersonaSelector from './Persona';
+import Subreddits from './Subreddits';
+import { RedditPost } from '@/lib/types';
 
 const Page = () => {
+  const [formData, setFormData] = useState({
+    companyInfo: '',
+    personas: [],
+    queries: [],
+    subreddits: [],
+    postsPerWeek: 0,
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [calendar, setCalendar] = useState<RedditPost[]>([]);
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await fetch('/api/calendar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      if (data.schedule) {
+        setCalendar(data.schedule);
+      }
+    } catch (error) {
+      console.error('Error generating calendar:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const [queries, setQueries] = useState<string[]>([]);
+  const [personas, setPersonas] = useState<string[]>([]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
@@ -32,74 +62,11 @@ const Page = () => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Select Persona</label>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className="w-full font-normal justify-between">
-                  Choose a persona
-                  <svg
-                    className="w-4 h-4 ml-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-full">
-                <DropdownMenuLabel>Available Personas</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem className="flex flex-col items-start gap-1">
-                  <span className="font-semibold">Alex</span>
-                  <p className="text-sm text-muted-foreground">
-                    Curious practitioner who asks genuine questions
-                  </p>
-                </DropdownMenuItem>
-
-                <DropdownMenuItem className="flex flex-col items-start gap-1">
-                  <span className="font-semibold">Maya</span>
-                  <p className="text-sm text-muted-foreground">
-                    Experienced professional with structured answers
-                  </p>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <PersonaSelector value={personas} onChange={setPersonas} />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Target Subreddits</label>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className="w-full font-normal justify-between">
-                  Select subreddits
-                  <svg
-                    className="w-4 h-4 ml-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-full">
-                <DropdownMenuItem>r/SaaS</DropdownMenuItem>
-                <DropdownMenuItem>r/Entrepreneur</DropdownMenuItem>
-                <DropdownMenuItem>r/Startup</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Subreddits />
           </div>
 
           <LLmQuesries value={queries} onChange={setQueries} />
