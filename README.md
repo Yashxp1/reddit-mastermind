@@ -2,9 +2,10 @@
 
 This project automates the planning of realistic Reddit marketing campaigns by generating weekly content calendars with natural, multi-persona conversations.
 
-The system is designed as a **planning engine**, not a Reddit bot. All posting and commenting actions are assumed to exist externally, this app focuses purely on strategy, structure, and quality.
+The system is designed as a **planning engine**, not a Reddit bot. All posting and commenting actions are assumed to exist externally; this app focuses purely on strategy, structure, and quality.
 
 ### Video demo: [https://youtube.com/watch?v=link](https://youtu.be/e4PF2z14HBQ)
+### deployment: https://reddit-mastermind-flame.vercel.app/
 
 
 
